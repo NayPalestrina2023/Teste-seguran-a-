@@ -1,81 +1,132 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Laboratório de Segurança</title>
+
 <style>
+* {
+  box-sizing: border-box;
+}
+
 body {
+  margin: 0;
+  padding: 25px;
   font-family: Arial, sans-serif;
   background: #101827;
   color: white;
-  padding: 25px;
-  text-align: center;
 }
+
+.container {
+  max-width: 500px;
+  margin: 40px auto;
+}
+
+h1 {
+  text-align: center;
+  color: #38bdf8;
+}
+
+.subtitulo {
+  text-align: center;
+  color: #cbd5e1;
+}
+
 .card {
   background: #1e293b;
-  padding: 25px;
+  padding: 22px;
   border-radius: 15px;
-  margin-top: 25px;
+  margin-top: 20px;
 }
+
+.info {
+  background: #334155;
+  padding: 12px;
+  border-radius: 8px;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+
 button {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 8px;
   background: #16a34a;
   color: white;
-  border: none;
-  padding: 14px 20px;
-  border-radius: 9px;
-  margin: 8px;
   font-size: 16px;
+  margin-top: 12px;
 }
-p { color: #cbd5e1; }
+
+#resultado {
+  color: #86efac;
+  overflow-wrap: anywhere;
+}
 </style>
 </head>
-<body>
 
-<h2>Laboratório de Segurança</h2>
-<p>Ambiente de testes do meu próprio dispositivo.</p>
+<body>
+<div class="container">
+
+<h1>Laboratório de Segurança</h1>
+<p class="subtitulo">Ambiente de testes do meu próprio dispositivo.</p>
 
 <div class="card">
-  <h3>Informações do dispositivo</h3>
-  <p id="sistema"></p>
-  <p id="navegador"></p>
-  <p id="tela"></p>
-  <p id="horario"></p>
+<h3>Informações do dispositivo</h3>
 
-  <button onclick="localizar()">Testar localização</button>
-  <p id="localizacao">Localização ainda não solicitada.</p>
+<div class="info" id="sistema">Carregando sistema...</div>
+<div class="info" id="navegador">Carregando navegador...</div>
+<div class="info" id="tela">Carregando tela...</div>
+<div class="info" id="horario"></div>
+
+<button onclick="localizar()">Autorizar localização</button>
+
+<div class="info" id="resultado">
+Localização ainda não solicitada.
+</div>
+
+</div>
+
+<div class="card">
+<h3>Privacidade</h3>
+<p>Este laboratório permite testar informações básicas do navegador e localização mediante autorização.</p>
+<p>Nenhuma informação é enviada automaticamente para terceiros.</p>
+</div>
+
 </div>
 
 <script>
 document.getElementById("sistema").textContent =
-  "Sistema: " + navigator.platform;
+"Plataforma: " + navigator.platform;
 
 document.getElementById("navegador").textContent =
-  "Navegador: " + navigator.userAgent;
+"Navegador: " + navigator.userAgent;
 
 document.getElementById("tela").textContent =
-  "Tela: " + screen.width + " x " + screen.height;
+"Resolução: " + screen.width + " x " + screen.height;
 
 document.getElementById("horario").textContent =
-  "Horário: " + new Date().toLocaleString("pt-BR");
+"Data e hora: " + new Date().toLocaleString("pt-BR");
 
 function localizar() {
-  const resultado = document.getElementById("localizacao");
+  const resultado = document.getElementById("resultado");
 
   if (!navigator.geolocation) {
     resultado.textContent = "Localização não suportada.";
     return;
   }
 
-  resultado.textContent = "Aguardando autorização...";
+  resultado.textContent = "Aguardando sua autorização...";
 
   navigator.geolocation.getCurrentPosition(
-    pos => {
+    function(posicao) {
       resultado.textContent =
-        "Latitude: " + pos.coords.latitude +
-        " | Longitude: " + pos.coords.longitude;
+        "Latitude: " + posicao.coords.latitude +
+        " | Longitude: " + posicao.coords.longitude;
     },
-    () => {
+    function(erro) {
       resultado.textContent =
         "Localização não autorizada ou indisponível.";
     }
