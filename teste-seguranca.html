@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O que este link sabe sobre você</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1b1f24; --muted:#667085; --accent:#2563eb; --line:#e4e7ec; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#101215; --card:#1a1d21; --text:#eceff3; --muted:#98a2b3; --accent:#6ea0ff; --line:#2a2f36; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; }
+  main { max-width:560px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:1.35rem; margin:0 0 6px; }
+  p.lead { color:var(--muted); margin:0 0 20px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:4px 16px; }
+  .row { display:flex; justify-content:space-between; gap:16px; padding:12px 0; border-bottom:1px solid var(--line); }
+  .row:last-child { border-bottom:0; }
+  .k { color:var(--muted); flex:0 0 40%; }
+  .v { text-align:right; word-break:break-word; font-weight:500; }
+  .note { margin-top:20px; padding:14px 16px; border-left:4px solid var(--accent); background:var(--card); border-radius:8px; color:var(--muted); font-size:.92rem; }
+  .note strong { color:var(--text); }
+</style>
+</head>
+<body>
+<main>
+  <h1>🔍 O que este link sabe sobre você</h1>
+  <p class="lead">Só de abrir esta página, estas informações já ficaram visíveis para o site.</p>
+
+  <div class="card" id="info"></div>
+
+  <div class="note">
+    <strong>Nada foi enviado ou salvo.</strong> Esta página só mostra os dados na sua tela.
+    Um site mal-intencionado poderia registrar tudo isso sem você perceber. Por isso, desconfie de links desconhecidos.
+  </div>
+</main>
+
+<script>
+const rows = [];
+const add = (k, v) => rows.push([k, v]);
+const nav = navigator;
+
+function detectOS(ua) {
+  if (/android/i.test(ua)) return "Android";
+  if (/iphone|ipad|ipod/i.test(ua)) return "iOS";
+  if (/windows/i.test(ua)) return "Windows";
+  if (/mac os x/i.test(ua)) return "macOS";
+  if (/linux/i.test(ua)) return "Linux";
+  return "Desconhecido";
+}
+function detectBrowser(ua) {
+  if (/edg\//i.test(ua)) return "Edge";
+  if (/opr\/|opera/i.test(ua)) return "Opera";
+  if (/samsungbrowser/i.test(ua)) return "Samsung Internet";
+  if (/chrome|crios/i.test(ua)) return "Chrome";
+  if (/firefox|fxios/i.test(ua)) return "Firefox";
+  if (/safari/i.test(ua)) return "Safari";
+  return "Desconhecido";
+}
+
+add("Sistema", detectOS(nav.userAgent));
+add("Navegador", detectBrowser(nav.userAgent));
+add("Idioma", nav.language || "—");
+add("Fuso horário", Intl.DateTimeFormat().resolvedOptions().timeZone);
+add("Data e hora local", new Date().toLocaleString());
+add("Tela", screen.width + " × " + screen.height + " px");
+add("Janela", innerWidth + " × " + innerHeight + " px");
+add("Núcleos do processador", nav.hardwareConcurrency || "—");
+add("Memória (aprox.)", nav.deviceMemory ? nav.deviceMemory + " GB" : "não informado");
+add("Tela de toque", ("ontouchstart" in window || nav.maxTouchPoints > 0) ? "Sim" : "Não");
+add("Cookies ativados", nav.cookieEnabled ? "Sim" : "Não");
+add("Modo escuro", matchMedia("(prefers-color-scheme: dark)").matches ? "Sim" : "Não");
+add("Veio de", document.referrer || "acesso direto (ex.: WhatsApp)");
+const c = nav.connection || {};
+add("Tipo de conexão", c.effectiveType ? c.effectiveType.toUpperCase() : "não informado");
+add("User-Agent completo", nav.userAgent);
+
+const box = document.getElementById("info");
+function render() {
+  box.innerHTML = rows.map(([k, v]) =>
+    '<div class="row"><div class="k">' + k + '</div><div class="v"></div></div>').join("");
+  [...box.querySelectorAll(".v")].forEach((el, i) => el.textContent = rows[i][1]);
+}
+render();
+
+// IP público e localização aproximada (consulta a um serviço externo, só exibe aqui)
+fetch("https://ipapi.co/json/")
+  .then(r => r.json())
+  .then(d => {
+    rows.unshift(["IP público", d.ip || "—"]);
+    rows.splice(1, 0, ["Localização aproximada", [d.city, d.region, d.country_name].filter(Boolean).join(", ") || "—"]);
+    rows.splice(2, 0, ["Operadora / provedor", d.org || "—"]);
+    render();
+  })
+  .catch(() => {
+    rows.unshift(["IP público", "não foi possível obter"]);
+    render();
+  });
+</script>
+</body>
+</html>
